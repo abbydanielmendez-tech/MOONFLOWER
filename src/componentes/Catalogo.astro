@@ -1,0 +1,56 @@
+---
+/** El catálogo del taller: un libro de verdad. En pantallas grandes se abre y se pasan las hojas; en el teléfono se desliza de página en página. */
+import sharp from 'sharp';
+import '../estilos/catalogo.css';
+import { ARTICULOS, CAPITULOS, ORDEN, PEDIDO } from '../datos/catalogo';
+import { MARCA } from '../datos/piezas';
+
+const medida = async (ruta: string) => { const { width = 1, height = 1 } = await sharp(`public${ruta}`).metadata(); return { width, height }; };
+const fichas = Object.fromEntries(await Promise.all(ORDEN.map(async (id) => { const a = ARTICULOS[id], src = a.recorte ? `/mundo/dia/${a.recorte}.webp` : `/fotos/m/${a.fotos[0].archivo}.webp`; return [id, { a, src, ...(await medida(src)) }]; })));
+
+type Cara = { tipo: 'tapa' | 'indice' | 'pedido' | 'blanca' } | { tipo: 'hoja'; cap: (typeof CAPITULOS)[number]; ids: string[]; abre: boolean };
+const caras: Cara[] = [{ tipo: 'tapa' }, { tipo: 'indice' }, ...CAPITULOS.flatMap((cap) => cap.paginas.map((ids, i): Cara => ({ tipo: 'hoja', cap, ids, abre: !i }))), { tipo: 'pedido' }];
+if (caras.length % 2) caras.push({ tipo: 'blanca' });
+const hojas = Array.from({ length: caras.length / 2 }, (_, i) => [caras[2 * i], caras[2 * i + 1]]);
+const primera = (id: string) => caras.findIndex((c) => c.tipo === 'hoja' && c.cap.id === id);
+const giros = [-1.7, 1.2, -0.9, 1.6];
+---
+<dialog id="catalogo" aria-labelledby="t-catalogo">
+  <h2 id="t-catalogo" class="oculto">Catálogo de Moonflower</h2>
+  <div class="mesa">
+    <nav class="cintas" aria-label="Capítulos del catálogo">{CAPITULOS.map((c) => <button type="button" data-cara={primera(c.id)} data-cap={c.id} style={`--c:${c.color}`}>{c.nombre}</button>)}</nav>
+    <div class="libro" data-cerrado="true">
+      <i class="tapa-izq" aria-hidden="true"></i><i class="tapa-der" aria-hidden="true"></i>
+      {hojas.map((h, i) => (
+        <div class="hoja-l" data-h={i}>{h.map((c, j) => (
+          <section class:list={['cara-l', { reverso: j }, `c-${c.tipo}`]} data-f={2 * i + j} {...(c.tipo === 'hoja' ? { 'data-cap': c.cap.id, style: `--c:${c.cap.color}`, 'aria-label': `Página ${2 * i + j}: ${c.cap.nombre}` } : {})}>
+            {c.tipo === 'tapa' && <button type="button" class="cubierta" aria-label="Abrir el catálogo"><img data-src="/mundo/dia/catalogo-tapa.webp" alt="" /><span class="parche"><strong>Catálogo</strong><span>tejido por Moonflower</span></span></button>}
+            {c.tipo === 'indice' && <div class="lamina"><p class="dedicatoria">Todo lo de este libro se tejió a mano en {MARCA.lugar}.</p><ul class="indice">{CAPITULOS.map((k) => <li><button type="button" data-cara={primera(k.id)} style={`--c:${k.color}`}><strong>{k.nombre}</strong><span>página {primera(k.id)}</span></button></li>)}</ul><p class="al-pie">Las fotos son las de nuestro Instagram. Toca una pieza para verla de cerca.</p></div>}
+            {c.tipo === 'hoja' && <div class="lamina" data-n={c.ids.length} data-abre={c.abre ? 'true' : undefined}>
+              {c.abre && <header><img class="adorno" data-src={`/mundo/dia/${c.cap.adorno}.webp`} alt="" /><h3>{c.cap.titulo}</h3><p>{c.cap.texto}</p></header>}
+              <ul class="piezas">{c.ids.map((id, n) => { const f = fichas[id]; return <li><button type="button" class="articulo" data-articulo={id} aria-haspopup="dialog" style={`--a:${(f.width / f.height).toFixed(4)};--g:${giros[(i + j + n) % 4]}deg`}><span class:list={['foto', { recorte: f.a.recorte }]}><img data-src={f.src} width={f.width} height={f.height} alt={f.a.fotos[0]?.alt ?? `${f.a.nombre} tejido a crochet`} draggable="false" /></span><span class="rotulo"><strong>{f.a.nombre}</strong><span>{f.a.tipo}</span></span></button></li>; })}</ul>
+              <span class="folio" aria-hidden="true">{2 * i + j}</span>
+            </div>}
+            {c.tipo === 'pedido' && <div class="lamina"><h3>Para encargar</h3><ol class="pasos-pedido"><li>Escoge una pieza, o manda la foto de lo que imaginas.</li><li>Escribe por WhatsApp. Ahí se conversan los colores, el tamaño, el precio y la entrega.</li><li>Se teje a mano, vuelta a vuelta.</li><li>Sale de Turrialba a cualquier parte del país.</li></ol><p><a class="boton" href={PEDIDO} target="_blank" rel="noopener">Contar mi idea</a></p><p class="al-pie">Los precios se consultan según la pieza.</p></div>}
+            <i class="sombra" aria-hidden="true"></i>
+          </section>))}
+        </div>))}
+    </div>
+    <div class="paso-hojas"><button type="button" class="hoja-ant" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5c-2 3-4.5 5-7 7 2.5 2 5 4 7 7" /></svg></button><p class="donde" role="status"></p><button type="button" class="hoja-sig" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5c2 3 4.5 5 7 7-2.5 2-5 4-7 7" /></svg></button></div>
+  </div>
+  <button type="button" class="cinta volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5c-2 3-4 5-6 7 2 2 4 4 6 7M4.5 12c5-1 10-1 15 0" /></svg>Volver al taller</button>
+
+  <section class="detalle" role="group" aria-labelledby="d-nombre" hidden>
+    <div class="pliego">
+      <div class="muestra-foto"><figure class="grande"><img alt="" /></figure><div class="otras" role="group" aria-label="Más fotos"></div></div>
+      <div class="datos">
+        <p class="tipo"></p><h3 id="d-nombre" tabindex="-1"></h3><p class="detalles"></p><p class="pie-pieza"></p>
+        <dl><div><dt>Precio</dt><dd class="precio"></dd></div><div><dt>Disponibilidad</dt><dd class="disp"></dd></div></dl>
+        <p class="acciones"><a class="boton" target="_blank" rel="noopener">Pedir por WhatsApp</a><a class="suave" target="_blank" rel="noopener">Ver en Instagram</a></p>
+        <p class="visitas"></p>
+        <div class="mandos"><button type="button" class="p-ant">Anterior</button><button type="button" class="p-sig">Siguiente</button></div>
+      </div>
+      <button type="button" class="cerrar" aria-label="Volver a la página del catálogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5c5 4 9 9 14 14M19 5C14 9 10 14 5 19" /></svg></button>
+    </div>
+  </section>
+</dialog>

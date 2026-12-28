@@ -1,0 +1,18 @@
+---
+import { HABITATS, HABITANTES, type Habitante } from '../datos/habitantes';
+interface Props { h: Habitante }
+const { h } = Astro.props, k = HABITATS[h.habitat];
+---
+<div class="carta" data-carta={h.id} style={`--tela:${k.tela};--honda:${k.honda};--franja:${k.franja};--c1:${k.cielo[0]};--c2:${k.cielo[1]};--piso:${k.suelo}`}>
+  <div class="cara frente">
+    <div class="papel">
+      <p class="linea"><span>N.º {h.num} de {HABITANTES.length}</span><span class="clase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={k.signo} /></svg>{k.nombre}</span></p>
+      <div class="ventana"><img class="yo" data-src={`/mundo/dia/h-${h.id}.webp`} alt="" /></div>
+      <p class="nombre-carta">{h.nombre}</p>
+      <p class="especie">{h.tipo}</p>
+      <p class="corta">{h.corta}</p>
+    </div>
+    <span class="brillo" aria-hidden="true"></span>
+  </div>
+  <div class="cara dorso" aria-hidden="true"><div class="papel"><img data-src="/mundo/dia/luna.webp" alt="" /><span>Moonflower</span></div></div>
+</div>

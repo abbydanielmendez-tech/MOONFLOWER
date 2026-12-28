@@ -1,0 +1,24 @@
+{
+  "name": "moonflower-mundo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MOONFLOWER, un mundo vivo tejido a crochet. Generado por House Studio.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4340",
+    "build": "astro build",
+    "preview": "astro preview --port 4342",
+    "imagenes": "node scripts/imagenes.mjs"
+  },
+  "dependencies": {
+    "@fontsource/gowun-batang": "^5.3.1",
+    "@fontsource/gowun-dodum": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

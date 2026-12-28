@@ -1,0 +1,82 @@
+/* La visita a los mundos: el lienzo hace el paisaje; esto solo cose encima el nombre, la ficha y el camino. */
+@property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+#visita { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; color: var(--tinta); transition: color .6s; touch-action: pan-y; overscroll-behavior: contain; }
+#visita::backdrop { background: none; }
+html[data-mundo] :is(.texto, .barra, .pie, .toque) { opacity: 0 !important; pointer-events: none; } .barra { transition: opacity .3s, color .6s; }
+.muneco { display: none; } .aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* el nombre, escrito en el aire de cada lugar */
+.lugar { position: absolute; inset: 0; pointer-events: none; }
+.presenta { position: absolute; z-index: 1; left: calc(var(--margen) + .3rem); top: 48%; translate: 0 -50%; width: min(31rem, 39vw); text-shadow: 0 0 2px rgb(var(--halo) / .9), 0 0 8px rgb(var(--halo) / .8), 0 0 20px rgb(var(--halo) / .9); transition: opacity .35s, transform .5s var(--suave); }
+.presenta::before { content: ''; position: absolute; z-index: -1; inset: -2rem -3.5rem -2rem -7rem; background: radial-gradient(closest-side, rgb(var(--halo) / .74), rgb(var(--halo) / .5) 45%, transparent); }
+.sitio { display: inline-block; margin-bottom: .95rem; padding: .3rem .95rem .38rem; font: 400 1.05rem/1.3 var(--titulo); color: var(--ciruela); text-shadow: none; background: var(--crema); border-radius: 4px; box-shadow: 0 6px 14px -7px rgb(35 14 30 / .6); outline: 1.5px dashed rgb(184 50 92 / .6); outline-offset: -4px; rotate: -1.2deg; }
+.presenta h2 { font-size: clamp(2.5rem, 1.2rem + 3.5vw, 5.1rem); line-height: 1.02; }
+.presenta .frase { font: 400 clamp(1.15rem, .95rem + .6vw, 1.5rem)/1.4 var(--titulo); margin: 1rem 0 1.5rem; max-width: 14em; text-wrap: balance; }
+.presenta :is(.sitio, .frase, .ver) { opacity: 0; transform: translateY(.7rem); transition: opacity .5s, transform .7s var(--suave), filter .25s, translate .25s var(--suave); }
+.lugar[data-visible='true'] :is(.sitio, .frase, .ver) { opacity: 1; transform: none; pointer-events: auto; }
+.lugar[data-visible='true'] .frase { transition-delay: .32s; } .lugar[data-visible='true'] .ver { transition-delay: .46s, .46s, 0s, 0s; }
+.lugar:not([data-visible='true']) .presenta::before { opacity: 0; } .presenta::before { transition: opacity .6s; }
+.lugar[data-ficha='true'] .presenta { opacity: 0; visibility: hidden; transform: translateX(-2rem); transition: opacity .35s, transform .5s var(--suave), visibility 0s .35s; }
+
+/* la ficha: una hoja de tela con las fotos de verdad prendidas arriba */
+.pieza { position: absolute; z-index: 4; left: var(--margen); top: 50%; translate: 0 -50%; width: min(29rem, 42vw); pointer-events: auto; color: var(--ciruela); animation: hoja-entra .55s var(--suave); }
+.pieza[data-sale] { animation: hoja-sale .22s ease-in forwards; }
+@keyframes hoja-entra { from { opacity: 0; transform: translateX(-3rem) rotate(-2deg); } } @keyframes hoja-sale { to { opacity: 0; transform: translateX(-2rem); } }
+.hoja { max-height: calc(100dvh - 9.5rem); overflow: auto; overscroll-behavior: contain; padding: 1.5rem 1.9rem 1.6rem; border-radius: 8px; scrollbar-width: thin;
+  background: repeating-linear-gradient(0deg, rgb(120 70 60 / .055) 0 1px, transparent 1px 3px), var(--crema); box-shadow: 0 1px 0 #fff8 inset, 0 22px 46px -16px rgb(35 14 30 / .7), 0 2px 5px rgb(35 14 30 / .25); outline: 2px dashed rgb(184 50 92 / .55); outline-offset: -9px; }
+.fotos { display: flex; justify-content: center; gap: .9rem; margin: .5rem 0 1.1rem; }
+.fotos li { min-width: 0; padding: .5rem .5rem 1.3rem; background: #fffaf2; box-shadow: 0 8px 18px -8px rgb(35 14 30 / .55); rotate: -1.6deg; } .fotos li:nth-child(2) { rotate: 2deg; }
+.fotos img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(17rem, 34dvh); }
+.fotos .recorte { padding: .9rem 1.6rem; background: radial-gradient(#fff6 , transparent 70%), var(--tela-mundo); }
+.pieza h3 { font-size: 1.9rem; margin: .1rem 0 .6rem; } .pieza h4 { font: 700 1.1rem var(--titulo); margin: 1rem 0 .15rem; } .pieza p { line-height: 1.55; }
+.pieza dl { margin: 1.1rem 0 0; border-top: 2px dashed rgb(142 66 112 / .4); } .pieza dl div { display: flex; justify-content: space-between; gap: 1.4rem; padding: .5rem 0; border-bottom: 2px dashed rgb(142 66 112 / .4); } .pieza dd { text-align: right; font-family: var(--titulo); text-wrap: balance; }
+.pieza .cerrar { top: .7rem; right: .8rem; }
+
+/* cintas para moverse */
+.cinta { position: relative; min-height: 2.9rem; padding: .45rem 1.1rem .5rem; font: 400 1rem/1.2 var(--titulo); color: var(--ciruela); background: var(--crema); border-radius: 4px; box-shadow: 0 8px 18px -8px rgb(35 14 30 / .65); outline: 1.5px dashed rgb(184 50 92 / .6); outline-offset: -4px; transition: translate .3s var(--suave), opacity .3s, visibility .3s; }
+.cinta:focus-visible, .cuentas button:focus-visible { outline: 3px dashed var(--ciruela); outline-offset: 3px; } html[data-noche='1'] :is(.cinta, .cuentas button, #visita .boton):focus-visible { outline-color: var(--crema); }
+.volver { position: absolute; z-index: 5; left: var(--margen); top: 1.1rem; display: flex; align-items: center; gap: .55rem; } .volver:hover { translate: -3px 0; } .volver svg { width: 1.25rem; fill: none; stroke: var(--hilo); stroke-width: 2.6; stroke-linecap: round; }
+.camino { position: absolute; z-index: 5; left: var(--margen); right: calc(var(--margen) + 12.6rem); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; transition: opacity .3s, visibility .3s; }
+.camino .cinta { flex: none; width: 11.5rem; text-align: left; } .camino .sig { text-align: right; } .camino .ant:hover { translate: -3px 0; } .camino .sig:hover { translate: 3px 0; }
+.camino span { display: block; font-size: .82rem; color: var(--malva); } .camino strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .camino .cinta:disabled { visibility: hidden; opacity: 0; }
+.cuentas { position: relative; flex: 1; max-width: 42rem; display: flex; justify-content: space-between; align-items: center; }
+.cuentas::before { content: ''; position: absolute; left: .7rem; right: .7rem; top: 50%; height: 3px; translate: 0 -50%; border-radius: 3px; background: repeating-linear-gradient(110deg, var(--hilo) 0 4px, #e07b98 4px 7px); box-shadow: 0 2px 5px rgb(20 8 24 / .4); }
+.cuentas li { flex: 1; display: grid; place-items: center; } .cuentas button { position: relative; width: 100%; max-width: 2.2rem; height: 2.75rem; display: grid; place-items: center; }
+.cuentas button::before { content: ''; width: .95rem; height: .95rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffc, transparent 42%), repeating-linear-gradient(35deg, #0000 0 2.5px, #0002 2.5px 5px), var(--c); box-shadow: 0 2px 5px rgb(20 8 24 / .6), 0 0 0 1.5px rgb(255 246 232 / .85); transition: scale .35s var(--suave); }
+.cuentas button:hover::before { scale: 1.3; } .cuentas [aria-current]::before { scale: 1.75; }
+.cuentas button::after { content: attr(data-nombre); position: absolute; left: 50%; bottom: calc(100% - .3rem); translate: -50% 0; padding: .15rem .65rem .2rem; white-space: nowrap; font: 400 .92rem/1.35 var(--titulo); color: var(--ciruela); background: var(--crema); border-radius: 4px; box-shadow: 0 4px 12px -4px rgb(35 14 30 / .6); opacity: 0; transform: translateY(.3rem); transition: opacity .2s, transform .3s var(--suave); pointer-events: none; }
+.cuentas button:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+#visita .reloj { opacity: 1; visibility: visible; z-index: 6; transition: opacity .3s, visibility .3s; }
+#visita[data-llega] :is(.volver, .camino, .reloj) { opacity: 0; visibility: hidden; }
+
+/* el aro de madera: solo cuando el siguiente personaje vive lejos */
+.iris { position: absolute; z-index: 9; inset: 0; pointer-events: none; display: none; } .iris[data-e] { display: block; }
+.iris i { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='22'%3E%3Cpath d='M13 21C8 18 2 11 2 4c4 1 9 6 11 12C15 10 20 5 24 4c0 7-6 14-11 17z' fill='%23ffffff' fill-opacity='.17'/%3E%3C/svg%3E"), var(--tela-iris, #d79aa8); }
+.iris:is([data-e='abre'], [data-e='cierra']) i { mask: radial-gradient(circle at var(--cx) var(--cy), #0000 var(--r), #000 calc(var(--r) + 1px)); }
+.iris::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--cx) var(--cy), #0000 calc(var(--r) - 1px), #8a5a2e var(--r), #e3bd87 calc(var(--r) + 5px), #c99a62 calc(var(--r) + 11px), #7d4f28 calc(var(--r) + 15px), #0000 calc(var(--r) + 16px)); }
+.iris[data-e='abre'] { animation: aro-abre .95s cubic-bezier(.5, 0, .3, 1) both; }
+.iris[data-e='cierra'] { animation: aro-abre .6s cubic-bezier(.5, 0, .4, 1) reverse both; }
+@keyframes aro-abre { from { --r: 0px; } to { --r: 125vmax; } }
+
+/* teléfono y ventanas altas: el muñeco arriba, sus palabras abajo */
+@media (max-width: 1080px) { #visita .lugar[data-ficha='true'] ~ .camino { opacity: 0; visibility: hidden; } .camino { right: var(--margen); bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.7rem); } }
+@media (max-aspect-ratio: 11/10) and (min-height: 640px), (max-aspect-ratio: 82/100) {
+  .presenta { left: var(--margen); right: var(--margen); width: auto; top: auto; bottom: 8.6rem; translate: none; text-align: center; } .presenta::before { inset: -2.4rem -2rem -9rem; background: linear-gradient(transparent, rgb(var(--halo) / .76) 32%, rgb(var(--halo) / .55)); }
+  .presenta h2 { font-size: clamp(2.1rem, 9.2vw, 3.6rem); } .sitio { font-size: 1rem; margin-bottom: .5rem; } .presenta .frase { margin: .6rem auto 1rem; font-size: 1.1rem; }
+  .cuentas { display: none; } .camino { bottom: calc(max(.7rem, env(safe-area-inset-bottom)) + 3.75rem); gap: .8rem; } .camino .cinta { flex: 1; width: auto; min-width: 0; max-width: 17rem; } .volver { top: .8rem; }
+  .pieza { left: .5rem; right: .5rem; width: auto; top: auto; bottom: .5rem; translate: none; animation-name: hoja-sube; } .hoja { max-height: 63dvh; padding: 1.3rem 1.4rem 1.4rem; } .fotos img { max-height: 24dvh; } #visita .lugar[data-ficha='true'] ~ :is(.camino, .reloj) { opacity: 0; visibility: hidden; }
+  @keyframes hoja-sube { from { opacity: 0; transform: translateY(4rem); } }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 13/10) {
+  .presenta { left: var(--margen); right: auto; width: 41vw; top: 47%; bottom: auto; translate: 0 -50%; text-align: left; } .presenta h2 { font-size: 2rem; } .presenta .frase { margin: .4rem 0 .8rem; font-size: 1rem; } .presenta .boton { padding: .6rem 1.2rem .65rem; } .sitio { font-size: .95rem; margin-bottom: .35rem; }
+  .presenta::before { inset: -2rem -3rem; background: radial-gradient(closest-side, rgb(var(--halo) / .82), rgb(var(--halo) / .56) 55%, transparent); }
+  #visita .reloj { right: var(--margen); translate: none; bottom: .7rem; }
+  .volver { top: .6rem; } .camino { right: calc(var(--margen) + 12.6rem); bottom: .7rem; } .cuentas { display: none; } .camino .cinta { flex: none; width: 10rem; } .pieza { left: var(--margen); right: auto; width: 46vw; top: .6rem; bottom: auto; translate: none; animation-name: hoja-entra; } .hoja { max-height: calc(100dvh - 1.2rem); } .fotos img { max-height: 44dvh; }
+  #visita .lugar[data-ficha='true'] ~ :is(.camino, .volver) { opacity: 0; visibility: hidden; } #visita .lugar[data-ficha='true'] ~ .reloj { opacity: 1; visibility: visible; }
+}
+
+/* sin gráficos: el mismo recorrido, con el muñeco sobre su tela */
+.plano #visita[open] { background: linear-gradient(rgb(255 246 232 / .7), transparent 60%), #e9b7b4; color: var(--ciruela); } .plano .muneco { display: block; position: absolute; right: 9vw; bottom: 16vh; height: 58vh; max-width: 42vw; object-fit: contain; filter: drop-shadow(0 14px 12px rgb(40 14 40 / .4)); }
+.plano .lugar { background: radial-gradient(circle at 70% 60%, var(--tela-mundo), transparent 62%); } .plano .camino { right: var(--margen); }
+@media (max-aspect-ratio: 11/10) and (min-height: 640px), (max-aspect-ratio: 82/100) { .plano .muneco { right: 50%; translate: 50% 0; bottom: 46vh; height: 36vh; max-width: 80vw; } }
+@media (prefers-reduced-motion: reduce) { .iris { display: none !important; } .pieza, .pieza[data-sale] { animation-duration: .01s; } .presenta, .presenta * { transition-duration: .01s !important; transition-delay: 0s !important; } }

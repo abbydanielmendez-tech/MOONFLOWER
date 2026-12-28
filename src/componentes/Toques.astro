@@ -1,0 +1,7 @@
+---
+/** Lo que se puede tocar en un tramo del camino. Sin gráficos, es la lista de quienes viven ahí. */
+interface Props { lista: { i: number; id: string }[]; dato(id: string): { nombre: string; img: string }; notas?: boolean }
+const { lista, dato, notas } = Astro.props;
+---
+<ul class="toques">{lista.map((p) => { const d = dato(p.id), nota = notas && p.id.startsWith('t:') && p.id !== 't:catalogo'; return (
+  <li><button type="button" class="toque" data-i={p.i} data-id={p.id} {...(nota ? { 'aria-expanded': 'false', 'aria-controls': `nota-${p.id.slice(2)}` } : { 'aria-haspopup': 'dialog' })}><img data-src={`/mundo/dia/${d.img}.webp`} alt="" /><span class="nombre">{d.nombre}</span></button></li>); })}</ul>

@@ -1,0 +1,49 @@
+---
+/** La visita a un mundo: el paisaje lo dibuja el lienzo; aquí van el nombre, la ficha con sus fotos y el camino al vecino. */
+import sharp from 'sharp';
+import '../estilos/visita.css';
+import { MUNDOS } from '../datos/mundos';
+import { MARCA, pedir } from '../datos/piezas';
+
+const medida = async (n: string) => { const { width, height } = await sharp(`public/fotos/${n}.webp`).metadata(); return { width, height }; };
+const fotos = await Promise.all(MUNDOS.map((w) => Promise.all(w.fotos.map(async (f) => ({ ...f, ...(await medida(f.archivo)) })))));
+const tono = (c: number[]) => `rgb(${c.map((x) => Math.round(Math.min(1, x) ** (1 / 1.7) * 222)).join(' ')})`;
+const muneco = (w: (typeof MUNDOS)[number]) => w.retrato ?? w.yo[0].t;
+---
+<dialog id="visita" aria-label="El rincón de un personaje">
+  {MUNDOS.map((w, i) => (
+    <article class="lugar" data-i={i} data-id={w.id} style={`--tela-mundo:${tono(w.tela)}`} aria-labelledby={`n-${w.id}`} hidden>
+      <img class="muneco" data-src={`/mundo/dia/${muneco(w)}.webp`} alt="" />
+      <div class="presenta">
+        <p class="sitio">{w.lugar}</p>
+        <h2 id={`n-${w.id}`}>{w.nombre}</h2>
+        <p class="frase">{w.frase}</p>
+        <button type="button" class="boton ver" aria-expanded="false" aria-controls={`pieza-${w.id}`}>Conocer la pieza</button>
+      </div>
+      <section class="pieza" id={`pieza-${w.id}`} aria-label={`La pieza: ${w.nombre}`} hidden>
+        <div class="hoja">
+          <ul class="fotos">
+            {fotos[i].map((f) => <li><img data-foto={`/fotos/${f.archivo}.webp`} alt={f.alt} width={f.width} height={f.height} /></li>)}
+            {!fotos[i].length && <li class="recorte"><img data-foto={`/mundo/dia/${muneco(w)}.webp`} alt={`${w.nombre} tejido a crochet por Moonflower`} /></li>}
+          </ul>
+          <p class="tipo">{w.tipo}</p>
+          <h3>{w.nombre}</h3>
+          <p>{w.historia}</p>
+          <h4>En persona</h4>
+          <p>{w.detalles}{w.pie && ` ${w.pie}`}</p>
+          <dl><div><dt>Precio</dt><dd>Por consultar</dd></div><div><dt>Disponibilidad</dt><dd>Se teje por encargo. Consulta si hay campo.</dd></div></dl>
+          <p class="acciones"><a class="boton" href={pedir(w.mensaje)} target="_blank" rel="noopener">Pedir por WhatsApp</a><a class="suave" href={MARCA.instagram} target="_blank" rel="noopener">Ver en Instagram</a></p>
+        </div>
+        <button type="button" class="cerrar" aria-label="Cerrar la ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5c5 4 9 9 14 14M19 5C14 9 10 14 5 19" /></svg></button>
+      </section>
+    </article>))}
+
+  <button type="button" class="cinta volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5c-2 3-4 5-6 7 2 2 4 4 6 7M4.5 12c5-1 10-1 15 0" /></svg>Volver al camino</button>
+  <nav class="camino" aria-label="Pasar de un personaje a otro">
+    <button type="button" class="cinta ant"><span>Anterior</span><strong></strong></button>
+    <ol class="cuentas">{MUNDOS.map((w, i) => <li><button type="button" data-ir={i} data-nombre={w.nombre} aria-label={w.nombre} style={`--c:${tono(w.tela)}`}></button></li>)}</ol>
+    <button type="button" class="cinta sig"><span>Siguiente</span><strong></strong></button>
+  </nav>
+  <p class="aviso" role="status"></p>
+  <div class="iris" aria-hidden="true"><i></i></div>
+</dialog>

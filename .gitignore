@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+arte/salida/
+__pycache__/
+.env
+.env.*
+.netlify/
+
+# solo en la computadora: fotos originales sin recortar y notas internas
+arte/fotos/*.png
+PENDIENTES.md

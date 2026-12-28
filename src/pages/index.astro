@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import { PIEZAS_MUNDO, SECCIONES } from '../mundo/escena';
+import { PERSONAJES, PIEZAS, TALLER, MARCA, pedir } from '../datos/piezas';
+import { HABITANTES } from '../datos/habitantes';
+import { MUNDOS, PIEZAS_MUNDOS } from '../datos/mundos';
+import Catalogo from '../componentes/Catalogo.astro';
+import Visita from '../componentes/Visita.astro';
+import Tarjeta from '../componentes/Tarjeta.astro';
+import Toques from '../componentes/Toques.astro';
+
+const alto = Object.fromEntries(SECCIONES);
+const inicio: Record<string, number> = {}; let a = 0; for (const [n, h] of SECCIONES) { inicio[n] = a; a += h; }
+const zonas = [['jardin', 'Jardín'], ['lago', 'Lago'], ['valle', 'Valle'], ['personajes', 'Bosque'], ['montana', 'Montaña'], ['moonlight', 'Taller'], ['elena', 'Doña Elena'], ['lila', 'Rincón lila'], ['colecciones', 'Colección'], ['historia', 'Historia']];
+const conId = [...PIEZAS_MUNDO, ...PIEZAS_MUNDOS].map((p, i) => ({ i, id: p.id ?? '', c: p.c + p.x, eco: !!p.eco })).filter((p) => p.id);
+/** Quién vive en cada tramo del camino, en el orden en que uno se lo encuentra. */
+const viven = (x0: number, x1: number) => conId.filter((p) => !p.eco && p.c >= x0 && p.c < x1).sort((p, q) => p.c - q.c || 'mphqnac'.indexOf(p.id[0]) - 'mphqnac'.indexOf(q.id[0]));
+const tramos: Record<string, [number, number]> = { jardin: [-9, 4.6], lago: [4.6, 10.4], valle: [10.4, 15.2], personajes: [15.2, 26.2], montana: [26.2, 42.9], moonlight: [42.9, 45.5], elena: [45.5, 48.4], lila: [48.4, 55], colecciones: [55, 99] };
+const dato = (id: string) => { const k = id.slice(2), w = id[0] === 'm' && MUNDOS.find((x) => x.id === k); if (w) return { nombre: w.nombre, img: w.retrato ?? w.yo[0].t }; const h = HABITANTES.find((x) => x.id === k); if (id === 'a:album') return { nombre: 'Álbum de tarjetas', img: 'exhibidor' }; if (h) return { nombre: { h: h.nombre, q: `Capullo de ${h.nombre}`, n: `Tarjeta de ${h.nombre}` }[id[0]]!, img: { h: 'h-' + k, q: 'cap-' + h.habitat, n: 'carta-' + h.habitat }[id[0]]! }; if (id === 't:catalogo') return { nombre: 'El catálogo', img: 'catalogo' }; return id[0] === 't' ? { nombre: TALLER.find((t) => t.id === k)!.titulo, img: k } : id[0] === 'p' ? { nombre: PERSONAJES.find((p) => p.id === k)!.nombre, img: id.replace(':', '-') } : { nombre: PIEZAS.find((p) => p.id === k)!.nombre.replace('de la Virgen, versión', 'versión'), img: k === 'bolitas' ? 'b-reno' : 'c-' + k }; };
+const pasos = [
+  ['Primero, alguien cuenta algo', 'Una graduación, las mascotas de la casa, un pesebre al que le faltaban piezas. Cada encargo llega con su historia.'],
+  ['Luego, un anillo', 'Se eligen los colores y el tamaño. Después, una lazada pequeñita: de ahí sale todo lo demás.'],
+  ['Vuelta a vuelta', 'Una puntada, otra puntada. No hay forma de apurarlo, y esa es la parte bonita.'],
+  ['Y de pronto, alguien', 'Relleno, costura, dos ojitos. Lo que era hilo ya tiene cara, y se va de Turrialba a cualquier parte del país.'],
+];
+---
+<Base titulo="Moonflower: un mundo tejido a crochet" descripcion="Recorre el mundo de Moonflower: un jardín, un lago, un río, un bosque y una montaña hechos de hilo, con los personajes y las piezas que Moonlight teje a mano en Turrialba, Costa Rica.">
+  <a class="saltar" href="#colecciones">Saltar a la colección</a>
+  <canvas id="mundo" aria-hidden="true"></canvas>
+
+  <div id="cargando" role="status">
+    <svg viewBox="0 0 240 60" aria-hidden="true"><path pathLength="1" d="M4 34c14-26 30-26 34-6s-20 20-14 2 34-24 44-2-14 22-10 2 32-26 44-4-14 24-10 4 32-26 44-4-14 24-10 4 30-26 44-6 30 8 66 8" /></svg>
+    <span>Tejiendo el jardín</span>
+  </div>
+
+  <header class="barra">
+    <a class="marca" href="#jardin"><img src="/mundo/dia/luna.webp" alt="" width="34" height="35" /><span>Moonflower</span></a>
+    <button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" aria-label="Zonas del mundo">
+      <svg class="cuerda" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q60 20 120 7 T240 7 T360 7 T480 7 T600 6" /></svg>
+      <ul>{zonas.map(([id, n]) => <li><a href={`#${id}`} data-zona={id}>{n}</a></li>)}</ul>
+    </nav>
+  </header>
+
+  <main id="recorrido">
+    <section id="jardin" style={`--alto:${alto.jardin}`} aria-labelledby="t-jardin">
+      <h1 id="t-jardin" class="titulo-plano">Moonflower</h1>
+      <div class="texto entrada" data-de="-1" data-a="0.55">
+        <p class="lema">Cada hilo cuenta una historia.</p>
+        <p>Aquí todo es de hilo: los árboles, el agua, la luz de la tarde. Pasa. Moonlight ya empezó a tejer.</p>
+      </div>
+      <div class="texto pista" data-de="-1" data-a="0.55"><a class="sigue" href="#lago">Sigue el hilo</a></div>
+      <div class="ecos" aria-hidden="true">{conId.filter((p) => p.eco).map((p) => <button type="button" class="toque" tabindex="-1" data-i={p.i} data-id={p.id} data-eco><span class="nombre">{dato(p.id).nombre}</span></button>)}</div>
+      <div class="texto etiqueta arriba-izq" data-de="1.05" data-a="2.15">
+        <h2>El sendero</h2>
+        <p>Baja con calma. Aquí nadie se presenta: los vas encontrando entre las flores.</p>
+      </div>
+      <Toques lista={viven(...tramos.jardin)} dato={dato} />
+    </section>
+
+    <section id="lago" style={`--alto:${alto.lago}`} aria-labelledby="t-lago">
+      <div class="texto cielo" data-de="5.05" data-a="6.15">
+        <h2 id="t-lago">El lago de las flores</h2>
+        <p>Hasta aquí llega el río. Pasa la mano por el agua, también es de hilo.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="7.3" data-a="8.75">
+        <h3>El arrecife</h3>
+        <p>Baja sin miedo: aquí abajo también se respira. Y si subes, el lago te espera donde lo dejaste.</p>
+      </div>
+      <Toques lista={viven(...tramos.lago)} dato={dato} />
+    </section>
+
+    <section id="valle" style={`--alto:${alto.valle}`} aria-labelledby="t-valle">
+      <div class="texto cielo" data-de="10.75" data-a="11.7">
+        <h2 id="t-valle">El valle del río</h2>
+        <p>El agua viene de la montaña. Camina contra la corriente y verás dónde nace.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="12.0" data-a="13.0">
+        <h3>La poza</h3>
+        <p>Aquí el río descansa y viven los del agua. Toca a un habitante, abre su capullo o mira su tarjeta.</p>
+      </div>
+      <Toques lista={viven(...tramos.valle)} dato={dato} />
+    </section>
+
+    <section id="personajes" style={`--alto:${alto.personajes}`} aria-labelledby="t-bosque">
+      <div class="texto etiqueta arriba-izq" data-de="13.95" data-a="15.1">
+        <h2 id="t-bosque">El bosque de los personajes</h2>
+        <p>Cada quien tiene su rincón y su manera de ser. Camina despacio y mira también entre los árboles.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="17.95" data-a="18.85">
+        <h3>El bosque tibio</h3>
+        <p>Todo pasa despacio por aquí. Los de esta casita no llegan tarde: llegan con flores.</p>
+      </div>
+      <Toques lista={viven(...tramos.personajes)} dato={dato} />
+    </section>
+
+    <section id="montana" style={`--alto:${alto.montana}`} aria-labelledby="t-montana">
+      <div class="texto cielo" data-de="21.35" data-a="22.6">
+        <h2 id="t-montana">La montaña</h2>
+        <p>De este ojito de agua sale todo el río: cae dos veces, cruza el bosque y se duerme en el lago.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="24.4" data-a="25.5">
+        <h3>El fogón</h3>
+        <p>Hojas de otoño, brasas de hilo y un volcancito que ronca. Acércate, no quema.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="30.1" data-a="31.05">
+        <h3>El claro de las chispas</h3>
+        <p>Las campanillas se encienden por turnos. Quédate a ver cuál sigue.</p>
+      </div>
+      <Toques lista={viven(...tramos.montana)} dato={dato} />
+    </section>
+
+    <section id="moonlight" style={`--alto:${alto.moonlight}`} aria-labelledby="t-taller">
+      <div class="texto etiqueta arriba-izq" data-de="31.65" data-a="33.95">
+        <h2 id="t-taller">El taller de Moonlight</h2>
+        <p>Dentro del sakura más viejo hay una lámpara encendida y unas manos que no paran. En la mesa está el catálogo, abierto para quien quiera hojearlo.</p>
+        <p><button type="button" class="enlace" data-catalogo>Abrir el catálogo</button></p>
+      </div>
+      <Toques lista={viven(...tramos.moonlight)} dato={dato} notas />
+      <div class="notas">{TALLER.map((t) => <div class="nota" id={`nota-${t.id}`} hidden><h3>{t.titulo}</h3><p>{t.texto}</p>{t.id === 'cuaderno' && <a href={pedir('¡Hola, Moonflower! Tengo una idea para un encargo y quiero contártela.')} target="_blank" rel="noopener">Contarle una idea a Moonlight</a>}</div>)}</div>
+    </section>
+
+    <section id="elena" style={`--alto:${alto.elena}`} aria-labelledby="t-elena">
+      <div class="texto etiqueta arriba-izq" data-de="34.75" data-a="36.6">
+        <h2 id="t-elena">El corredor de Doña Elena</h2>
+        <p>La mamá de Moonlight también teje. Aquí, entre macetas y ovillos, la mecedora lleva el ritmo y cada quien es bienvenido.</p>
+      </div>
+      <Toques lista={viven(...tramos.elena)} dato={dato} notas />
+    </section>
+
+    <section id="lila" style={`--alto:${alto.lila}`} aria-labelledby="t-lila">
+      <div class="texto etiqueta arriba-izq lila" data-de="39.2" data-a="40.55">
+        <h2 id="t-lila">El rincón lila</h2>
+        <p>Glicinias, flores de luna y una casita con las ventanas encendidas. Véspera te estaba esperando.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq lila" data-de="40.8" data-a="41.75">
+        <h3>Las tarjetas</h3>
+        <p>Diez habitantes, diez tarjetas. Todas caben en este mueblecito.</p>
+      </div>
+      <Toques lista={viven(...tramos.lila)} dato={dato} />
+    </section>
+
+    <section id="colecciones" style={`--alto:${alto.colecciones}`} aria-labelledby="t-flores">
+      <div class="texto etiqueta arriba-izq" data-de="42.1" data-a="43.3">
+        <h2 id="t-flores">La colección</h2>
+        <p>Primera parada: una carreta de flores tejidas a mano, una por una, para regalar o consentirte.</p>
+        <p class="dato">Agenda abierta. Envíos a todo el país.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="43.65" data-a="44.8">
+        <h3>El arbolito</h3>
+        <p>Renos, gatitos, un osito con bufanda. Y si quieres, la mascota de tu casa colgada en la rama de siempre.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq bajo" data-de="45.15" data-a="46.3">
+        <h3>La rama de la fe</h3>
+        <p>Denarios y rosarios personalizados, cuenta por cuenta, para regalar a quien más quieres.</p>
+      </div>
+      <div class="texto etiqueta arriba-izq" data-de="46.65" data-a="47.9">
+        <h3>El nacimiento</h3>
+        <p>Piezas de pesebre en los colores y el tamaño que necesites, para que calcen con las que ya tienes.</p>
+      </div>
+      <Toques lista={viven(...tramos.colecciones)} dato={dato} />
+    </section>
+
+    <section id="historia" style={`--alto:${alto.historia}`} aria-labelledby="t-historia">
+      <div class="texto cielo" data-de="48.35" data-a="49.25">
+        <h2 id="t-historia">La historia de Moonflower</h2>
+        <p>Sube. El hilo sigue hasta arriba.</p>
+      </div>
+      <ol class="pasos">{pasos.map(([t, x]) => <li class="paso"><div><h3>{t}</h3><p>{x}</p></div></li>)}</ol>
+      <div class="texto final" data-de="51.35" data-a="99">
+        <p class="firma">MOONFLOWER</p>
+        <p class="cierre">Tejido con amor. Moonlight le da vida.</p>
+        <p>¿Tienes una idea? Cuéntasela. La agenda está abierta.</p>
+        <p class="acciones"><a class="boton" href={pedir('¡Hola, Moonflower! Vengo de tu mundo tejido y quiero hacer un encargo.')} target="_blank" rel="noopener">Escribir por WhatsApp</a><a class="suave" href={MARCA.instagram} target="_blank" rel="noopener">@moonflowercr</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie texto" data-de="51.35" data-a="99">
+    <span>{MARCA.lugar}</span><a href={`tel:${MARCA.telefono.replace(/[^+\d]/g, '')}`}>{MARCA.telefono}</a><span>Generado por House Studio</span>
+  </footer>
+
+  <fieldset class="reloj">
+    <legend>Hora del mundo</legend>
+    {[['auto', 'Según el recorrido', 'M4 17c3-9 6-9 8-4s5 5 8-5'], ['0', 'Día', 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19'], ['0.25', 'Atardecer', 'M2 17h20M6 21h12M7 17a5 5 0 0 1 10 0M12 5v3M4 9l2 1.6M20 9l-2 1.6'], ['0.5', 'Noche', 'M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5']].map(([v, n, d], i) => (
+      <label title={n}><input type="radio" name="hora" value={v} checked={i === 0} /><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{n}</span></label>))}
+  </fieldset>
+
+  <div class="velo" aria-hidden="true"></div>
+
+  <dialog id="ficha" aria-labelledby="f-nombre">
+    <div class="tela">
+      <div class="nicho">
+        <div class="ambiente" aria-hidden="true"></div>
+        <canvas class="giro" width="460" height="460" aria-hidden="true"></canvas>
+        <div class="racimo" aria-hidden="true"></div>
+        <div class="sitio-carta"></div>
+        <button type="button" class="boton-capullo" hidden>Abrir el capullo</button>
+        <label class="hilo-giro"><span>Gíralo</span><input type="range" min="0" max="19" value="0" step="1" /></label>
+      </div>
+      <div class="cuento">
+        <p class="tipo"></p>
+        <h2 id="f-nombre"></h2>
+        <p class="frase"></p>
+        <p class="historia"></p>
+        <button type="button" class="cambia" hidden>Ver su tarjeta</button>
+        <dl><div class="fila-vive" hidden><dt>Vive</dt><dd class="vive"></dd></div><div><dt>Precio</dt><dd class="precio"></dd></div><div><dt>Disponibilidad</dt><dd class="disp"></dd></div></dl>
+        <p class="acciones"><a class="boton" target="_blank" rel="noopener">Pedir por WhatsApp</a><a class="suave" target="_blank" rel="noopener">Ver en Instagram</a></p>
+        <p class="muestra" hidden>El capullo es una muestra de cómo se podría entregar.</p>
+      </div>
+      <div class="mandos"><button type="button" class="ant">Anterior</button><button type="button" class="sig">Siguiente</button></div>
+      <button type="button" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5c5 4 9 9 14 14M19 5C14 9 10 14 5 19" /></svg></button>
+    </div>
+  </dialog>
+
+  <dialog id="album" aria-labelledby="t-album">
+    <div class="tela">
+      <header><h2 id="t-album">El álbum del valle</h2><p>Todos los que viven al otro lado del puente. Toca una tarjeta para verla de cerca.</p></header>
+      <ul class="cartas">{HABITANTES.map((h, i) => <li style={`--n:${i}`}><button type="button" data-abre={h.id} aria-label={`Tarjeta de ${h.nombre}, ${h.tipo}`} aria-haspopup="dialog"><Tarjeta h={h} /></button></li>)}</ul>
+      <button type="button" class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5c5 4 9 9 14 14M19 5C14 9 10 14 5 19" /></svg></button>
+    </div>
+  </dialog>
+
+  <Visita />
+  <Catalogo />
+
+  <noscript><p class="sin-js">Este mundo se mueve con JavaScript. Mientras tanto, puedes ver las piezas en <a href={MARCA.instagram}>Instagram</a> o escribir al {MARCA.telefono}.</p></noscript>
+  <script>import '../mundo/pagina.ts';</script>
+</Base>
