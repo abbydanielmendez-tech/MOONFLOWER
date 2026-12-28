@@ -1,4 +1,5 @@
 /** La presentación de cada personaje o pieza: su rincón, la pieza que se puede girar y cómo pedirla. */
+import { RAIZ } from '../datos/raiz';
 import { PERSONAJES, PIEZAS, pedir, type Ficha } from '../datos/piezas';
 import { HABITANTES, type Habitante } from '../datos/habitantes';
 
@@ -76,17 +77,17 @@ export function prepararFicha(g: { abrir(): void; cerrar(): void }) {
     t('.tipo', f.tipo); t('#f-nombre', f.nombre); t('.frase', f.frase); t('.historia', f.historia); t('.precio', f.precio ?? 'Por consultar'); t('.disp', f.disponibilidad);
     q<HTMLAnchorElement>('.boton').href = pedir(f.mensaje); const ver = q<HTMLAnchorElement>('.cuento .suave'); ver.href = f.foto ?? ''; ver.hidden = !f.foto;
     nicho.style.setProperty('--alto', f.ambiente.cielo[0]); nicho.style.setProperty('--bajo', f.ambiente.cielo[1]); nicho.style.setProperty('--suelo', f.ambiente.suelo);
-    q('.ambiente').innerHTML = f.ambiente.cosas.map((o) => `<img src="/mundo/dia/${o.t}.webp" alt="" style="left:${o.x}%;bottom:${o.y}%;height:${o.h}%;z-index:${o.z ?? 0}">`).join('');
-    q('.racimo').innerHTML = (f.grupo ?? []).map((n, k) => `<img src="/mundo/dia/${n}.webp" alt="" style="--k:${k}">`).join('');
+    q('.ambiente').innerHTML = f.ambiente.cosas.map((o) => `<img src="${RAIZ}mundo/dia/${o.t}.webp" alt="" style="left:${o.x}%;bottom:${o.y}%;height:${o.h}%;z-index:${o.z ?? 0}">`).join('');
+    q('.racimo').innerHTML = (f.grupo ?? []).map((n, k) => `<img src="${RAIZ}mundo/dia/${n}.webp" alt="" style="--k:${k}">`).join('');
     nicho.dataset.grupo = String(!!f.grupo); vuelta = quieta = capullo = null; cuadro = 0; vel = 0; tocado = false; pintar();
     nicho.dataset.lista = 'false'; const hab = esHab(f) ? f : null; d.dataset.habitat = hab?.habitat ?? ''; cambia.hidden = botonCap.hidden = !hab; q<HTMLElement>('.fila-vive').hidden = !hab; t('.vive', hab?.vive ?? ''); q<HTMLElement>('.muestra').hidden = !hab;
     if (hab) {
       abre = 0; quiere = 0; verCarta(carta); ponerBoton();
-      const par = ['atras', 'frente'].map((x) => { const im = new Image(); im.src = `/mundo/vueltas/cap-${hab.habitat}-${x}.webp`; return im; }) as [HTMLImageElement, HTMLImageElement];
+      const par = ['atras', 'frente'].map((x) => { const im = new Image(); im.src = `${RAIZ}mundo/vueltas/cap-${hab.habitat}-${x}.webp`; return im; }) as [HTMLImageElement, HTMLImageElement];
       Promise.all(par.map((x) => x.decode())).then(() => { if (lista[i] !== f) return; capullo = par; nicho.dataset.lista = 'true'; if (!cerrado) abrirCapullo(true); pintar(); }).catch(() => {});
     } else { nicho.dataset.vista = ''; sitio.replaceChildren(); }
-    if (!f.grupo) { const im = new Image(); im.src = `/mundo/dia/${lista === PERSONAJES ? 'p' : hab ? 'h' : 'c'}-${f.id}.webp`; im.decode().then(() => { if (lista[i] === f && !vuelta) { quieta = im; pintar(); if (nicho.dataset.lista === 'false') nicho.dataset.lista = 'quieta'; } }).catch(() => {}); }
-    if (f.vuelta) { const im = new Image(); im.src = `/mundo/vueltas/${f.vuelta}.webp`; im.decode().then(() => { if (lista[i] === f) { vuelta = im; pintar(); nicho.dataset.lista = 'true'; } }).catch(() => {}); }
+    if (!f.grupo) { const im = new Image(); im.src = `${RAIZ}mundo/dia/${lista === PERSONAJES ? 'p' : hab ? 'h' : 'c'}-${f.id}.webp`; im.decode().then(() => { if (lista[i] === f && !vuelta) { quieta = im; pintar(); if (nicho.dataset.lista === 'false') nicho.dataset.lista = 'quieta'; } }).catch(() => {}); }
+    if (f.vuelta) { const im = new Image(); im.src = `${RAIZ}mundo/vueltas/${f.vuelta}.webp`; im.decode().then(() => { if (lista[i] === f) { vuelta = im; pintar(); nicho.dataset.lista = 'true'; } }).catch(() => {}); }
     q<HTMLElement>('.cuento').animate(quieto.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
   };
   const mover = (k: number) => { const carta = nicho.dataset.vista === 'carta'; i = (i + k + lista.length) % lista.length; poner(lista[i], false, carta); };
@@ -107,7 +108,7 @@ export function prepararFicha(g: { abrir(): void; cerrar(): void }) {
     /** Adelanta las imágenes de una ficha cuando su pieza ya está a la vista. */
     adelantar(id: string) {
       const f = (id.startsWith('p:') ? PERSONAJES : id.startsWith('c:') ? PIEZAS : id.startsWith('h:') ? HABITANTES : [] as Ficha[]).find((x) => x.id === id.slice(2)); if (!f || vistas.has(id)) return; vistas.add(id);
-      for (const n of [`${id[0]}-${f.id}`, ...f.ambiente.cosas.map((o) => o.t), ...(f.grupo ?? [])]) if ((n !== 'c-bolitas') && !vistas.has(n)) { vistas.add(n); new Image().src = `/mundo/dia/${n}.webp`; }
+      for (const n of [`${id[0]}-${f.id}`, ...f.ambiente.cosas.map((o) => o.t), ...(f.grupo ?? [])]) if ((n !== 'c-bolitas') && !vistas.has(n)) { vistas.add(n); new Image().src = `${RAIZ}mundo/dia/${n}.webp`; }
     },
     abrir(id: string, desde: HTMLElement) {
       const k = id.slice(2); lista = id.startsWith('p:') ? PERSONAJES : 'hqn'.includes(id[0]) ? HABITANTES : PIEZAS; i = Math.max(0, lista.findIndex((f) => f.id === k));

@@ -3,6 +3,7 @@
  * Cada pieza trae su color bajo el cielo y un mapa con tres luces (sol alto, sol bajo, luna o lámpara);
  * aquí se suman según la hora, así que el cambio de luz es continuo. La unidad es el alto de la pantalla.
  */
+import { RAIZ } from '../datos/raiz';
 import atlas from '../datos/atlas.json';
 
 export type Medida = { /** alto en píxeles de la versión completa */ h: number; a: number; t: number; x: number; y: number; px?: number; py?: number; f?: number; /** trae relieve: gira un poquito con el cursor */ r?: number };
@@ -345,7 +346,7 @@ export class Motor {
     return p;
   }
   private async traer(n: string, nivel: number, clave: string): Promise<void> {
-    const base = `/mundo/${nivel ? '' : 'm/'}${n}`;
+    const base = `${RAIZ}mundo/${nivel ? '' : 'm/'}${n}`;
     try {
       const [a, b] = await Promise.all([base + '.webp', base + '.luz.webp'].map(async (u) => {
         const r = await fetch(u); if (!r.ok) throw new Error(u);

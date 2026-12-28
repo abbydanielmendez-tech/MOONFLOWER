@@ -3,6 +3,7 @@ import '@fontsource/gowun-batang/latin-400.css';
 import '@fontsource/gowun-batang/latin-700.css';
 import '@fontsource/gowun-dodum/latin-400.css';
 import '../estilos/mundo.css';
+import { RAIZ } from '../datos/raiz';
 interface Props { titulo: string; descripcion: string }
 const { titulo, descripcion } = Astro.props;
 ---
@@ -14,16 +15,18 @@ const { titulo, descripcion } = Astro.props;
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="author" content="House Studio" />
+    {/* mientras sea una prueba, los buscadores no la muestran; al lanzarla de verdad se borra esta línea */}
+    <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#e79aa4" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL('/', Astro.site).href} />
-    <meta property="og:image" content={new URL('/portada.jpg', Astro.site).href} />
+    <meta property="og:url" content={new URL(RAIZ, Astro.site).href} />
+    <meta property="og:image" content={new URL(`${RAIZ}portada.jpg`, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:locale" content="es_CR" />
-    <link rel="icon" href="/icono.png" type="image/png" />
-    <link rel="preload" as="fetch" href="/mundo/m/tela.webp" crossorigin />
+    <link rel="icon" href={`${RAIZ}icono.png`} type="image/png" />
+    <link rel="preload" as="fetch" href={`${RAIZ}mundo/m/tela.webp`} crossorigin />
     <script is:inline>document.documentElement.classList.replace('plano', 'con-js');</script>
   </head>
   <body><slot /></body>

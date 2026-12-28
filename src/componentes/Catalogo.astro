@@ -1,12 +1,13 @@
 ---
+import { RAIZ } from '../datos/raiz';
 /** El catálogo del taller: un libro de verdad. En pantallas grandes se abre y se pasan las hojas; en el teléfono se desliza de página en página. */
 import sharp from 'sharp';
 import '../estilos/catalogo.css';
 import { ARTICULOS, CAPITULOS, ORDEN, PEDIDO } from '../datos/catalogo';
 import { MARCA } from '../datos/piezas';
 
-const medida = async (ruta: string) => { const { width = 1, height = 1 } = await sharp(`public${ruta}`).metadata(); return { width, height }; };
-const fichas = Object.fromEntries(await Promise.all(ORDEN.map(async (id) => { const a = ARTICULOS[id], src = a.recorte ? `/mundo/dia/${a.recorte}.webp` : `/fotos/m/${a.fotos[0].archivo}.webp`; return [id, { a, src, ...(await medida(src)) }]; })));
+const medida = async (ruta: string) => { const { width = 1, height = 1 } = await sharp(`public/${ruta.slice(RAIZ.length)}`).metadata(); return { width, height }; };
+const fichas = Object.fromEntries(await Promise.all(ORDEN.map(async (id) => { const a = ARTICULOS[id], src = a.recorte ? `${RAIZ}mundo/dia/${a.recorte}.webp` : `${RAIZ}fotos/m/${a.fotos[0].archivo}.webp`; return [id, { a, src, ...(await medida(src)) }]; })));
 
 type Cara = { tipo: 'tapa' | 'indice' | 'pedido' | 'blanca' } | { tipo: 'hoja'; cap: (typeof CAPITULOS)[number]; ids: string[]; abre: boolean };
 const caras: Cara[] = [{ tipo: 'tapa' }, { tipo: 'indice' }, ...CAPITULOS.flatMap((cap) => cap.paginas.map((ids, i): Cara => ({ tipo: 'hoja', cap, ids, abre: !i }))), { tipo: 'pedido' }];
@@ -24,10 +25,10 @@ const giros = [-1.7, 1.2, -0.9, 1.6];
       {hojas.map((h, i) => (
         <div class="hoja-l" data-h={i}>{h.map((c, j) => (
           <section class:list={['cara-l', { reverso: j }, `c-${c.tipo}`]} data-f={2 * i + j} {...(c.tipo === 'hoja' ? { 'data-cap': c.cap.id, style: `--c:${c.cap.color}`, 'aria-label': `Página ${2 * i + j}: ${c.cap.nombre}` } : {})}>
-            {c.tipo === 'tapa' && <button type="button" class="cubierta" aria-label="Abrir el catálogo"><img data-src="/mundo/dia/catalogo-tapa.webp" alt="" /><span class="parche"><strong>Catálogo</strong><span>tejido por Moonflower</span></span></button>}
+            {c.tipo === 'tapa' && <button type="button" class="cubierta" aria-label="Abrir el catálogo"><img data-src={`${RAIZ}mundo/dia/catalogo-tapa.webp`} alt="" /><span class="parche"><strong>Catálogo</strong><span>tejido por Moonflower</span></span></button>}
             {c.tipo === 'indice' && <div class="lamina"><p class="dedicatoria">Todo lo de este libro se tejió a mano en {MARCA.lugar}.</p><ul class="indice">{CAPITULOS.map((k) => <li><button type="button" data-cara={primera(k.id)} style={`--c:${k.color}`}><strong>{k.nombre}</strong><span>página {primera(k.id)}</span></button></li>)}</ul><p class="al-pie">Las fotos son las de nuestro Instagram. Toca una pieza para verla de cerca.</p></div>}
             {c.tipo === 'hoja' && <div class="lamina" data-n={c.ids.length} data-abre={c.abre ? 'true' : undefined}>
-              {c.abre && <header><img class="adorno" data-src={`/mundo/dia/${c.cap.adorno}.webp`} alt="" /><h3>{c.cap.titulo}</h3><p>{c.cap.texto}</p></header>}
+              {c.abre && <header><img class="adorno" data-src={`${RAIZ}mundo/dia/${c.cap.adorno}.webp`} alt="" /><h3>{c.cap.titulo}</h3><p>{c.cap.texto}</p></header>}
               <ul class="piezas">{c.ids.map((id, n) => { const f = fichas[id]; return <li><button type="button" class="articulo" data-articulo={id} aria-haspopup="dialog" style={`--a:${(f.width / f.height).toFixed(4)};--g:${giros[(i + j + n) % 4]}deg`}><span class:list={['foto', { recorte: f.a.recorte }]}><img data-src={f.src} width={f.width} height={f.height} alt={f.a.fotos[0]?.alt ?? `${f.a.nombre} tejido a crochet`} draggable="false" /></span><span class="rotulo"><strong>{f.a.nombre}</strong><span>{f.a.tipo}</span></span></button></li>; })}</ul>
               <span class="folio" aria-hidden="true">{2 * i + j}</span>
             </div>}

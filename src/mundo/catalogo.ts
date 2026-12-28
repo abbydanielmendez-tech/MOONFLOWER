@@ -1,5 +1,6 @@
 /** El catálogo del atril. Grande: un libro con hojas de dos caras que se pasan con la mano, las cintas o las flechas.
  *  En el teléfono: las mismas páginas en una tira que se desliza con el gesto propio del navegador. */
+import { RAIZ } from '../datos/raiz';
 import { ARTICULOS, CAPITULOS, ORDEN } from '../datos/catalogo';
 import { pedir } from '../datos/piezas';
 
@@ -90,10 +91,10 @@ export function prepararCatalogo(g: { abrir(): void; cerrar(): void; visitar(id:
     t('.tipo', a.tipo); t('#d-nombre', a.nombre); t('.detalles', a.detalles); t('.pie-pieza', a.pie ?? ''); t('.precio', a.precio ?? 'Por consultar'); t('.disp', a.disponibilidad);
     q<HTMLAnchorElement>('.boton', detalle).href = pedir(a.mensaje); q<HTMLAnchorElement>('.suave', detalle).href = a.instagram;
     figura.classList.toggle('recorte', !!a.recorte); otras.replaceChildren();
-    if (a.recorte) { const s = `/mundo/dia/${a.recorte}.webp`; verFoto(s, s, W, H, im.alt); }
+    if (a.recorte) { const s = `${RAIZ}mundo/dia/${a.recorte}.webp`; verFoto(s, s, W, H, im.alt); }
     else {
-      verFoto(`/fotos/${a.fotos[0].archivo}.webp`, `/fotos/m/${a.fotos[0].archivo}.webp`, W, H, a.fotos[0].alt);
-      if (a.fotos.length > 1) otras.append(...a.fotos.map((f, n) => { const b = boton('', () => { const m = q<HTMLImageElement>('img', b); verFoto(`/fotos/${f.archivo}.webp`, `/fotos/m/${f.archivo}.webp`, m.naturalWidth || W, m.naturalHeight || H, f.alt); for (const o of otras.children) o.setAttribute('aria-pressed', String(o === b)); }); b.innerHTML = `<img src="/fotos/m/${f.archivo}.webp" alt="">`; b.setAttribute('aria-label', `Foto ${n + 1}: ${f.alt}`); b.setAttribute('aria-pressed', String(!n)); return b; }));
+      verFoto(`${RAIZ}fotos/${a.fotos[0].archivo}.webp`, `${RAIZ}fotos/m/${a.fotos[0].archivo}.webp`, W, H, a.fotos[0].alt);
+      if (a.fotos.length > 1) otras.append(...a.fotos.map((f, n) => { const b = boton('', () => { const m = q<HTMLImageElement>('img', b); verFoto(`${RAIZ}fotos/${f.archivo}.webp`, `${RAIZ}fotos/m/${f.archivo}.webp`, m.naturalWidth || W, m.naturalHeight || H, f.alt); for (const o of otras.children) o.setAttribute('aria-pressed', String(o === b)); }); b.innerHTML = `<img src="${RAIZ}fotos/m/${f.archivo}.webp" alt="">`; b.setAttribute('aria-label', `Foto ${n + 1}: ${f.alt}`); b.setAttribute('aria-pressed', String(!n)); return b; }));
     }
     const v = q('.visitas', detalle), uno = a.mundos?.length === 1; v.replaceChildren(...(a.mundos ?? []).map((m) => boton(uno ? 'Ver en su rincón' : `Visitar a ${m.nombre}`, () => void salir(() => g.visitar(m.id)))));
     if (!a.mundos && a.toque) v.replaceChildren(boton('Ver en el mundo', () => void salir(() => g.irA(a.toque!))));

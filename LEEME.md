@@ -58,9 +58,11 @@ Todo está tejido puntada por puntada con Python y Blender en `arte/`. Las imág
 
 ## Publicar
 
-- `npm run build` deja el sitio en `dist/`; es estático y sirve en cualquier alojamiento.
-- Mientras sea una prueba, `netlify.toml` les pide a los buscadores que no la muestren (`X-Robots-Tag`). Al lanzarla de verdad se quita esa línea.
-- La dirección del sitio va en `site`, dentro de `astro.config.mjs`; de ahí sale la portada que se ve al compartir.
+- Está en GitHub Pages: https://abbydanielmendez-tech.github.io/MOONFLOWER/. Cada cambio que llega a `main` se compila y se publica solo (`.github/workflows/publicar.yml`).
+- Ahí el sitio vive en una subcarpeta. Por eso toda ruta a `public/` se escribe con `RAIZ` (`src/datos/raiz.ts`), nunca con `/` al inicio; en los estilos no hace falta.
+- `npm run build` deja el sitio en `dist/`, para la raíz de cualquier otro alojamiento.
+- Mientras sea una prueba, se les pide a los buscadores que no la muestren: la línea `robots` de `src/layouts/Base.astro` y `X-Robots-Tag` en `netlify.toml`. Al lanzarla de verdad se quitan las dos.
+- Con dominio propio: cambiar `site` en `astro.config.mjs` y quitar `CARPETA` de `publicar.yml`. De `site` sale la portada que se ve al compartir.
 - Las fotos originales de `arte/fotos` no están en el repositorio. Solo hacen falta para volver a recortar un muñeco.
 
 ## Imágenes (2026-12-24)
